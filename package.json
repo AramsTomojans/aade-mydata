@@ -1,6 +1,6 @@
 {
   "name": "aade-mydata",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Node.js client for the Greek AADE myDATA e-invoicing API, plus company lookup by Greek VAT number (ΑΦΜ) and EU VIES checks",
   "keywords": [
     "aade",
@@ -31,7 +31,8 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
   },
