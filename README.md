@@ -247,11 +247,10 @@ npm run typecheck
 npm run build      # → dist/
 ```
 
-To validate generated XML against AADE's schema, download the XSD zip from the
-[myDATA technical specifications page](https://www.aade.gr/en/businesses/mydata-electronic-books/mydata/technical-specifications-versions-mydata), unpack it and run:
+To validate generated XML against AADE's official schema (a copy of v2.0.2 is in `test/xsd`):
 
 ```bash
-AADE_XSD=/path/to/InvoicesDoc-v2.0.2.xsd npm run test:xsd   # needs xmllint
+npm run test:xsd   # needs xmllint: built into macOS; apt install libxml2-utils on Debian/Ubuntu
 ```
 
 To try the sandbox, copy `.env.example` to `.env`, fill it in, then run:

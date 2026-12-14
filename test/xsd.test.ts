@@ -1,17 +1,18 @@
 // Validates generated XML against the official AADE schemas with xmllint.
-// The XSDs are not in this repo: download the zip from
-// https://www.aade.gr/en/businesses/mydata-electronic-books/mydata/technical-specifications-versions-mydata
-// unpack it and run:  AADE_XSD=/path/to/InvoicesDoc-v2.0.2.xsd npm run test:xsd
+// The schemas are in test/xsd (see the README there). To try another
+// version:  AADE_XSD=/path/to/InvoicesDoc-vX.xsd npm run test:xsd
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   buildInvoicesDoc, IncomeCategory, IncomeType, InvoiceType, lineFromGross, PaymentMethod, serviceSaleRule,
   type InvoiceInput,
 } from '../src/index.ts';
 
-const xsd = process.env['AADE_XSD'];
-const skip = !xsd ? 'set AADE_XSD to the path of InvoicesDoc-*.xsd' : false;
+const xsd = process.env['AADE_XSD'] ?? fileURLToPath(new URL('./xsd/InvoicesDoc-v2.0.2.xsd', import.meta.url));
+const hasXmllint = spawnSync('xmllint', ['--version']).status === 0;
+const skip = hasXmllint ? false : 'xmllint is not installed (macOS has it; on Debian/Ubuntu: apt install libxml2-utils)';
 
 const issuer = { vatNumber: '012345670' };
 const retail = (gross: number, vatCategory: number) =>
@@ -79,7 +80,7 @@ cases['foreign currency with exchange rate'] = [{
 cases['three documents in one request'] = Object.values(cases).slice(0, 3).flat();
 
 function validate(xml: string): { ok: boolean; output: string } {
-  const r = spawnSync('xmllint', ['--noout', '--schema', xsd!, '-'], { input: xml, encoding: 'utf8' });
+  const r = spawnSync('xmllint', ['--noout', '--schema', xsd, '-'], { input: xml, encoding: 'utf8' });
   return { ok: r.status === 0, output: r.stderr };
 }
 
