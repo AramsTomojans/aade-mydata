@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<env:Envelope xmlns:env="http://www.w3.org/2003/05/soap-envelope">
+  <env:Header/>
+  <env:Body>
+    <srvc:rgWsPublic2AfmMethodResponse xmlns:srvc="http://rgwspublic2/RgWsPublic2Service" xmlns="http://rgwspublic2/RgWsPublic2">
+      <srvc:result>
+        <rg_ws_public2_result_rtType>
+          <call_seq_id>123</call_seq_id>
+          <error_rec><error_code/><error_descr/></error_rec>
+          <basic_rec>
+            <afm>012345670</afm>
+            <doy>4215</doy>
+            <doy_descr>Ε ΘΕΣΣΑΛΟΝΙΚΗΣ</doy_descr>
+            <i_ni_flag_descr>ΜΗ ΦΠ</i_ni_flag_descr>
+            <deactivation_flag>1</deactivation_flag>
+            <deactivation_flag_descr>ΕΝΕΡΓΟΣ ΑΦΜ</deactivation_flag_descr>
+            <firm_flag_descr>ΕΠΙΤΗΔΕΥΜΑΤΙΑΣ</firm_flag_descr>
+            <onomasia>ΠΑΡΑΔΕΙΓΜΑ ΜΟΝΟΠΡΟΣΩΠΗ ΙΚΕ</onomasia>
+            <commer_title>EXAMPLE</commer_title>
+            <legal_status_descr>ΙΚΕ</legal_status_descr>
+            <postal_address>ΕΓΝΑΤΙΑ</postal_address>
+            <postal_address_no>1</postal_address_no>
+            <postal_zip_code>54630</postal_zip_code>
+            <postal_area_description>ΘΕΣΣΑΛΟΝΙΚΗ</postal_area_description>
+            <regist_date>2020-01-15</regist_date>
+            <stop_date/>
+          </basic_rec>
+          <firm_act_tab>
+            <item>
+              <firm_act_code>62010000</firm_act_code>
+              <firm_act_descr>ΔΡΑΣΤΗΡΙΟΤΗΤΕΣ ΠΡΟΓΡΑΜΜΑΤΙΣΜΟΥ Η/Υ</firm_act_descr>
+              <firm_act_kind>1</firm_act_kind>
+              <firm_act_kind_descr>ΚΥΡΙΑ</firm_act_kind_descr>
+            </item>
+          </firm_act_tab>
+        </rg_ws_public2_result_rtType>
+      </srvc:result>
+    </srvc:rgWsPublic2AfmMethodResponse>
+  </env:Body>
+</env:Envelope>

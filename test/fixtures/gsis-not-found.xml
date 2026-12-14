@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<env:Envelope xmlns:env="http://www.w3.org/2003/05/soap-envelope">
+  <env:Header/>
+  <env:Body>
+    <srvc:rgWsPublic2AfmMethodResponse xmlns:srvc="http://rgwspublic2/RgWsPublic2Service" xmlns="http://rgwspublic2/RgWsPublic2">
+      <srvc:result>
+        <rg_ws_public2_result_rtType>
+          <call_seq_id>123</call_seq_id>
+          <error_rec><error_code>RG_WS_PUBLIC_TAXPAYER_NF</error_code><error_descr>O Α.Φ.Μ. για τον οποίο ζητούνται πληροφορίες δε βρέθηκε στους έγκυρους Α.Φ.Μ. του Μητρώου TAXIS.</error_descr></error_rec>
+        </rg_ws_public2_result_rtType>
+      </srvc:result>
+    </srvc:rgWsPublic2AfmMethodResponse>
+  </env:Body>
+</env:Envelope>

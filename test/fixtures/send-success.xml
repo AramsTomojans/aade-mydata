@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResponseDoc xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <response>
+    <index>1</index>
+    <invoiceUid>5F1C1E5A6D0E4F3B9C2A1B0D9E8F7A6B5C4D3E2F</invoiceUid>
+    <invoiceMark>400001234567890</invoiceMark>
+    <qrUrl>https://mydataapidev.aade.gr/TimologioQR/QRInfo?q=abc</qrUrl>
+    <statusCode>Success</statusCode>
+  </response>
+  <response>
+    <index>2</index>
+    <statusCode>ValidationError</statusCode>
+    <errors>
+      <error>
+        <message>Invoice total net value is not equal to the sum of the net values of the lines</message>
+        <code>203</code>
+      </error>
+    </errors>
+  </response>
+</ResponseDoc>

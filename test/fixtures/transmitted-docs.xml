@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RequestedDoc xmlns="http://www.aade.gr/myDATA/invoice/v1.0">
+  <continuationToken>
+    <nextPartitionKey>PK2</nextPartitionKey>
+    <nextRowKey>RK2</nextRowKey>
+  </continuationToken>
+  <invoicesDoc>
+    <invoice>
+      <uid>AAA</uid>
+      <mark>400000000000001</mark>
+      <issuer><vatNumber>012345670</vatNumber><country>GR</country><branch>0</branch></issuer>
+      <invoiceHeader><series>A</series><aa>007</aa><issueDate>2026-12-01</issueDate><invoiceType>2.1</invoiceType><currency>EUR</currency></invoiceHeader>
+      <invoiceSummary><totalNetValue>100.00</totalNetValue><totalVatAmount>24.00</totalVatAmount><totalGrossValue>124.00</totalGrossValue></invoiceSummary>
+    </invoice>
+  </invoicesDoc>
+</RequestedDoc>

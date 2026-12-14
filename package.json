@@ -1,0 +1,64 @@
+{
+  "name": "aade-mydata",
+  "version": "0.1.0",
+  "description": "Node.js client for the Greek AADE myDATA e-invoicing API, plus company lookup by Greek VAT number (ΑΦΜ) and EU VIES checks",
+  "keywords": [
+    "aade",
+    "mydata",
+    "greece",
+    "e-invoicing",
+    "invoice",
+    "afm",
+    "gsis",
+    "vies",
+    "vat",
+    "ΑΦΜ",
+    "vat-number"
+  ],
+  "homepage": "https://github.com/AramsTomojans/aade-mydata#readme",
+  "bugs": {
+    "url": "https://github.com/AramsTomojans/aade-mydata/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AramsTomojans/aade-mydata.git"
+  },
+  "license": "MIT",
+  "author": "Arams Tomojans",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/money.test.ts test/invoice.test.ts test/client.test.ts test/review-fixes.test.ts",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run build",
+    "prepare": "npm run build",
+    "test:xsd": "node --test test/xsd.test.ts",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.2.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.5",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.75.0"
+  }
+}
