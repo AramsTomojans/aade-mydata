@@ -2,7 +2,7 @@ import { AadeError, BadResponseError, ConfigError } from '../errors.ts';
 import { athensDate, isCalendarDate } from '../date.ts';
 import { type FetchLike, request } from '../http.ts';
 import { buildInvoicesDoc, type InvoiceInput } from './invoice.ts';
-import { type ContinuationToken, type DocsPage, parseRequestedDoc, parseResponseDoc, type SendResult } from './response.ts';
+import { type ContinuationToken, type DocsPage, parseRequestedDoc, parseResponseDoc, type SendResult, type TransmittedDoc } from './response.ts';
 
 export const MYDATA_BASE_URLS = {
   /** Sandbox. Register at https://mydata-dev-register.azurewebsites.net */
@@ -131,14 +131,14 @@ export class MyDataClient {
     return parseRequestedDoc(body);
   }
 
-  /** Walk every page of transmitted documents. */
-  async *allTransmittedDocs(fromMark: string | number = 0): AsyncGenerator<DocsPage['docs'][number]> {
-    let token: ContinuationToken | null = null;
-    do {
-      const page: DocsPage = await this.requestTransmittedDocs({ mark: fromMark, continuationToken: token });
-      yield* page.docs;
-      token = page.continuationToken;
-    } while (token);
+  /** Walk every page of transmitted documents. Takes the same filters as requestTransmittedDocs, or just a MARK to start after. */
+  allTransmittedDocs(query: DocsQuery | string | number = {}): AsyncGenerator<TransmittedDoc> {
+    return walkPages((q) => this.requestTransmittedDocs(q), typeof query === 'object' ? query : { mark: query });
+  }
+
+  /** Walk every page of documents other businesses issued to you. Takes the same filters as requestDocs. */
+  allDocs(query: DocsQuery = {}): AsyncGenerator<TransmittedDoc> {
+    return walkPages((q) => this.requestDocs(q), query);
   }
 
   /**
@@ -167,6 +167,16 @@ export class MyDataClient {
       changesData,
     });
   }
+}
+
+// The filters go with every page request, not only the first one.
+async function* walkPages(fetchPage: (query: DocsQuery) => Promise<DocsPage>, query: DocsQuery): AsyncGenerator<TransmittedDoc> {
+  let token = query.continuationToken ?? null;
+  do {
+    const page = await fetchPage({ ...query, continuationToken: token });
+    yield* page.docs;
+    token = page.continuationToken;
+  } while (token);
 }
 
 // myDATA wants dates in the query as dd/MM/yyyy.

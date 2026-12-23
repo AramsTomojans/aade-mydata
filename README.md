@@ -140,11 +140,11 @@ page.docs;              // documents: mark, uid, series, aa, issueDate, invoiceT
 page.cancellations;     // { invoiceMark, cancellationMark, cancellationDate }
 page.continuationToken; // non-null when there is another page
 
-// or walk every page:
-for await (const doc of mydata.allTransmittedDocs()) console.log(doc.mark, doc.series, doc.aa);
+// or walk every page, with the same filters:
+for await (const doc of mydata.allTransmittedDocs({ dateFrom: '2026-12-01' })) console.log(doc.mark, doc.series, doc.aa);
 ```
 
-Filters: `mark` (MARKs above it), `maxMark`, `dateFrom` / `dateTo` (`"YYYY-MM-DD"` or a `Date`), `counterpartVatNumber`, `invoiceType`. `requestDocs()` takes the same filters and returns documents other businesses issued to you.
+Filters: `mark` (MARKs above it), `maxMark`, `dateFrom` / `dateTo` (`"YYYY-MM-DD"` or a `Date`), `counterpartVatNumber`, `invoiceType`. `requestDocs()` takes the same filters and returns documents other businesses issued to you; `allDocs()` walks every page of them.
 
 "Transmitted" means everything **you** sent to myDATA. That includes documents you reported as the recipient (types 13.x, 14.x, 16.x), where the issuer is another business or empty. Filter by `issuerVat` if you only want your own sales. Amounts are returned as strings, exactly as AADE sends them: sometimes `"50"`, sometimes `"50.40"`.
 
