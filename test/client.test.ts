@@ -89,6 +89,30 @@ test('requestTransmittedDocs keeps leading zeros and pages through continuationT
   assert.match(fetch.calls[1]!.url, /nextPartitionKey=PK2&nextRowKey=RK2/);
 });
 
+test('allTransmittedDocs and allDocs keep the filters on every page', async () => {
+  const lastPage = fixture('transmitted-docs.xml').replace(/<continuationToken>[\s\S]*?<\/continuationToken>/, '');
+  const fetch = fakeFetch([1, 2, 3].flatMap(() => [{ body: fixture('transmitted-docs.xml') }, { body: lastPage }]));
+  const client = new MyDataClient({ ...creds, fetch });
+  const query = { dateFrom: '2026-12-01', dateTo: '2026-12-31', counterpartVatNumber: '800123456' };
+  const docs = [];
+  for await (const d of client.allTransmittedDocs(query)) docs.push(d);
+  for await (const d of client.allDocs(query)) docs.push(d);
+  for await (const d of client.allTransmittedDocs(400)) docs.push(d); // a bare MARK still works
+  assert.equal(docs.length, 6);
+
+  const urls = fetch.calls.map((c) => new URL(c.url));
+  assert.deepEqual(urls.map((u) => u.pathname.split('/').pop()),
+    ['RequestTransmittedDocs', 'RequestTransmittedDocs', 'RequestDocs', 'RequestDocs', 'RequestTransmittedDocs', 'RequestTransmittedDocs']);
+  for (const u of urls.slice(0, 4)) {
+    assert.equal(u.searchParams.get('dateFrom'), '01/12/2026');
+    assert.equal(u.searchParams.get('dateTo'), '31/12/2026');
+  }
+  assert.deepEqual(urls.slice(0, 2).map((u) => u.searchParams.get('receiverVatNumber')), ['800123456', '800123456']);
+  assert.deepEqual(urls.slice(2, 4).map((u) => u.searchParams.get('counterVatNumber')), ['800123456', '800123456']);
+  assert.deepEqual(urls.slice(4).map((u) => u.searchParams.get('mark')), ['400', '400']);
+  assert.deepEqual(urls.map((u) => u.searchParams.get('nextRowKey')), [null, 'RK2', null, 'RK2', null, 'RK2']);
+});
+
 test('HTTP problems become typed errors', async () => {
   const c401 = new MyDataClient({ ...creds, fetch: fakeFetch([{ status: 401, body: 'nope' }]) });
   await assert.rejects(c401.testConnection(), AuthError);
