@@ -13,6 +13,9 @@ export interface ServiceSaleRule {
   vatRate: number;
 }
 
+// Rate → category for taxable sales. 4% is the island rate of category 6.
+const CATEGORY_BY_RATE: Readonly<Record<number, number>> = { 24: 1, 13: 2, 6: 3, 17: 4, 9: 5, 4: 6, 3: 9 };
+
 /**
  * Document shape for a Greek business SELLING SERVICES TO BUSINESSES (B2B), by
  * buyer country. Not for sales to consumers: B2C services to other EU countries
@@ -27,9 +30,6 @@ export interface ServiceSaleRule {
  *
  * Decide this BEFORE taking payment, so the amount charged and the invoice agree.
  */
-// Rate → category for taxable sales. 4% is the island rate of category 6.
-const CATEGORY_BY_RATE: Readonly<Record<number, number>> = { 24: 1, 13: 2, 6: 3, 17: 4, 9: 5, 4: 6, 3: 9 };
-
 export function serviceSaleRule(input: { country: string; viesValid?: boolean | null; standardRate?: number }): ServiceSaleRule {
   let cc = String(input.country || 'GR').trim().toUpperCase();
   if (cc === 'EL') cc = 'GR'; // the VIES code for Greece
