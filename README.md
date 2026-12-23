@@ -5,7 +5,7 @@ A Node.js client for the Greek **AADE myDATA** e-invoicing API, plus **company l
 It grew out of the invoicing code of three products that issue real documents to myDATA: a retail POS, an ERP and a SaaS billing module. The lessons from production are kept here as checks and tests.
 
 - **No cent errors.** All arithmetic is in integer cents. Line net + VAT always equals the line gross, and the summary always equals the sum of the lines. myDATA rejects documents over these with errors 203 and 207–209.
-- **Mistakes caught before sending.** For example: a retail receipt without payment methods (error 204), 0% VAT without an exemption category, a 5.1 credit note without the MARK it corrects, negative amounts, classifications that don't add up. Each one throws `InvoiceInputError` with a clear `code`, before anything is sent.
+- **Mistakes caught before sending.** For example: a retail receipt without payment methods (error 204), 0% VAT without an exemption category, a 5.1 credit note without the MARK it corrects, a Greek VAT number with a wrong check digit, negative amounts, classifications that don't add up. Each one throws `InvoiceInputError` with a clear `code`, before anything is sent.
 - **Rejections are data, not exceptions.** myDATA answers HTTP 200 when it rejects a document. You get a result per document with `ok`, `statusCode` and `errors`.
 - **Timeouts are handled honestly.** If a send is cut off, the error says the outcome is unknown (`outcomeUnknown`), and the query filters let you find out what AADE registered.
 - **Strings stay strings.** A VAT number like `012345670` is not turned into the number `12345670`.

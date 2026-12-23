@@ -146,3 +146,25 @@ test('island VAT categories 9 (3%) and 10 (4%)', () => {
   assert.deepEqual([l10.netValue, l10.vatAmount], [10, 0.4]);
   assert.throws(() => lineFromGross({ gross: 1, vatCategory: 11, incomeType: 'E3_561_003', incomeCategory: 'category1_1' }), { code: 'UNKNOWN_VAT_CATEGORY' });
 });
+
+test('Greek VAT numbers are normalized and their check digit is verified', () => {
+  const build = (counterpart: InvoiceInput['counterpart'], from = issuer) =>
+    buildInvoicesDoc([{ ...retailReceipt([10]), issuer: from, counterpart: counterpart! }]);
+
+  assert.match(build({ vatNumber: 'EL 800 123 456' }), /<counterpart>\s*<vatNumber>800123456<\/vatNumber>/);
+  assert.match(build({ vatNumber: '800123456' }, { vatNumber: 'EL012345670' }), /<issuer>\s*<vatNumber>012345670<\/vatNumber>/);
+  assert.match(build({ vatNumber: '000000000' }), /<vatNumber>000000000<\/vatNumber>/);
+
+  assert.throws(() => build({ vatNumber: '800123457' }), { code: 'INVALID_VAT_NUMBER' });
+  assert.throws(() => build({ vatNumber: '80012345' }), { code: 'INVALID_VAT_NUMBER' });
+  assert.throws(() => build({ vatNumber: '800123456' }, { vatNumber: '012345671' }), { code: 'INVALID_VAT_NUMBER' });
+  assert.throws(() => build({ vatNumber: '800123456' }, { vatNumber: '000000000' }), { code: 'INVALID_VAT_NUMBER' });
+});
+
+test('country "EL" means Greece; foreign VAT numbers are left alone', () => {
+  const build = (counterpart: InvoiceInput['counterpart']) => buildInvoicesDoc([{ ...retailReceipt([10]), counterpart: counterpart! }]);
+  const greek = build({ vatNumber: 'EL800123456', country: 'EL' });
+  assert.match(greek, /<vatNumber>800123456<\/vatNumber>\s*<country>GR<\/country>/);
+  const german = build({ vatNumber: 'DE123456789', country: 'DE', name: 'Muster GmbH', address: { postalCode: '10115', city: 'Berlin' } });
+  assert.match(german, /<vatNumber>DE123456789<\/vatNumber>\s*<country>DE<\/country>/);
+});

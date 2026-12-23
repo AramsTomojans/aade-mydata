@@ -11,6 +11,7 @@ import {
 } from './codes.ts';
 import { el, leaf, type Node } from './xml.ts';
 import { athensDate, isCalendarDate } from '../date.ts';
+import { isValidGreekVatNumber, normalizeGreekVatNumber } from '../vatNumber.ts';
 
 export const INVOICE_NS = 'http://www.aade.gr/myDATA/invoice/v1.0';
 // The misspelling "Classificaton" is AADE's own and is part of the namespace.
@@ -24,8 +25,9 @@ export interface Address {
 }
 
 export interface Party {
+  /** Greek numbers may carry the EL/GR prefix or spaces: both are removed, and the check digit is verified. */
   vatNumber: string;
-  /** ISO 3166-1 alpha-2. Default "GR". */
+  /** ISO 3166-1 alpha-2. Default "GR". "EL", the VIES code for Greece, is accepted too. */
   country?: string;
   /** Αρ. Εγκατάστασης. 0 is the head office. Default 0. */
   branch?: number;
@@ -270,10 +272,16 @@ function classificationXml(c: { type: string; category: string; cents: number })
 }
 
 function partyXml(tag: string, party: Party, fail: (code: string, message: string) => never): Node {
-  const country = (party.country ?? 'GR').toUpperCase();
-  const vat = String(party.vatNumber ?? '').trim();
-  if (!vat) fail('VAT_REQUIRED', `${tag}.vatNumber is empty`);
+  let country = (party.country ?? 'GR').trim().toUpperCase();
+  if (country === 'EL') country = 'GR'; // the VIES code for Greece, not in the myDATA schema
   const foreign = country !== 'GR';
+  const vat = foreign ? String(party.vatNumber ?? '').trim() : normalizeGreekVatNumber(party.vatNumber);
+  if (!vat) fail('VAT_REQUIRED', `${tag}.vatNumber is empty`);
+  // 000000000 is the placeholder for a counterpart without a VAT number, not a typo.
+  const placeholder = tag === 'counterpart' && vat === '000000000';
+  if (!foreign && !placeholder && !isValidGreekVatNumber(vat)) {
+    fail('INVALID_VAT_NUMBER', `${tag}.vatNumber "${party.vatNumber}" is not a valid Greek VAT number (ΑΦΜ)`);
+  }
   if (foreign && tag === 'counterpart' && (!party.name || !party.address)) {
     fail('FOREIGN_PARTY_DETAILS', `${tag}: a non-Greek counterpart needs name and address`);
   }
